@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYDE 671 Assignment 5</title>
+<style>
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 0 20px;
+    line-height: 1.6;
+    color: #222;
+    background: #fdfdfb;
+  }
+  h1 { font-size: 2em; margin-bottom: 0.2em; }
+  h2 { margin-top: 2.2em; border-bottom: 1px solid #ccc; padding-bottom: 0.2em; }
+  h3 { margin-top: 1.6em; }
+  .pair, .grid { display: grid; gap: 14px; margin: 16px 0; }
+  .pair { grid-template-columns: 1fr 1fr; }
+  .grid { grid-template-columns: repeat(3, 1fr); }
+  figure { margin: 0; break-inside: avoid; page-break-inside: avoid; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid #ddd; }
+  figcaption { font-size: 0.85em; color: #555; text-align: center; margin-top: 4px; }
+  .eq { text-align: center; margin: 12px 0; }
+  table { border-collapse: collapse; margin: 16px 0; font-size: 0.9em; break-inside: avoid; page-break-inside: avoid; }
+  th, td { border: 1px solid #ccc; padding: 4px 10px; text-align: center; }
+  th { background: #eee; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<h1>SYDE 671 Assignment 5: Optical Flow</h1>
+<p>Yicheng Xu</p>
+
+<p>Each test pair is two frames of a short sequence: a synthetic random texture, a rotating sphere, and a corridor
+at Oxford University. I convert every frame to grayscale and divide it by its largest possible value, so the
+intensities lie in [0, 1]. The texture and sphere frames are 8-bit, so I divide by 255. The corridor frames are
+16-bit, so I divide by 65535. Both frames of a pair use the same divisor, which keeps their brightness on the
+same scale.</p>
+
+<p>Both methods use the same derivatives. I&nbsp;compute I<sub>x</sub> and I<sub>y</sub> on the first frame with
+forward differences: each pixel is subtracted from its right neighbor for I<sub>x</sub> and from the pixel below
+it for I<sub>y</sub>. I<sub>t</sub> is the frame difference, the second frame minus the first.</p>
+
+<p>In every plot, the first frame is shown in gray, with one arrow every 8 pixels. The arrows are drawn 4 times
+longer than the flow, because most of the motion is under one pixel and would not be visible at its true
+length.</p>
+
+<h2>Part A: Single-Scale Lucas-Kanade</h2>
+
+<h3>Method</h3>
+<p>For each pixel, I take a window centered on it and add up I<sub>x</sub>I<sub>x</sub>,
+I<sub>x</sub>I<sub>y</sub>, I<sub>y</sub>I<sub>y</sub>, I<sub>x</sub>I<sub>t</sub> and I<sub>y</sub>I<sub>t</sub>
+over the window, with zeros outside the image. These sums form A<sup>T</sup>A and A<sup>T</sup>b, and the flow
+is the solution of</p>
+<p class="eq">A<sup>T</sup>A [u v]<sup>T</sup> = &minus;A<sup>T</sup>b.</p>
+
+<p>The flow is only valid where A<sup>T</sup>A has rank 2. Each pixel gives one equation,
+I<sub>x</sub>u + I<sub>y</sub>v + I<sub>t</sub> = 0, which only fixes the motion along its gradient. If every
+gradient in the window points the same way, as along a straight edge, all the equations say the same thing and
+the motion along the edge stays unknown. This is the aperture problem. In a flat window there is no gradient at
+all. In both cases A<sup>T</sup>A has a zero eigenvalue and cannot be inverted. Gradients in two independent
+directions, as at a corner, give rank 2 and a unique least-squares solution. When the smaller eigenvalue is
+positive but tiny, the solution exists but is easily thrown off by noise, so the threshold removes those windows
+as well.</p>
+
+<h3>Modifications and thresholds</h3>
+<p>I use the suggested threshold of 0.01. I skip windows whose smaller eigenvalue of A<sup>T</sup>A is below
+0.01, and the plot has no arrow there. The window sizes are the ones listed in the assignment.</p>
+
+<h3>Results</h3>
+<div class="pair">
+  <figure><img src="media/lk_synth_9.png" alt="Lucas-Kanade on the synthetic texture, 9 by 9 window"><figcaption>Synthetic texture, 9 &times; 9 window</figcaption></figure>
+  <figure><img src="media/lk_synth_15.png" alt="Lucas-Kanade on the synthetic texture, 15 by 15 window"><figcaption>Synthetic texture, 15 &times; 15 window</figcaption></figure>
+  <figure><img src="media/lk_sphere_15.png" alt="Lucas-Kanade on the sphere, 15 by 15 window"><figcaption>Sphere, 15 &times; 15 window</figcaption></figure>
+  <figure><img src="media/lk_sphere_21.png" alt="Lucas-Kanade on the sphere, 21 by 21 window"><figcaption>Sphere, 21 &times; 21 window</figcaption></figure>
+  <figure><img src="media/lk_corridor_15.png" alt="Lucas-Kanade on the corridor, 15 by 15 window"><figcaption>Corridor, 15 &times; 15 window</figcaption></figure>
+  <figure><img src="media/lk_corridor_21.png" alt="Lucas-Kanade on the corridor, 21 by 21 window"><figcaption>Corridor, 21 &times; 21 window</figcaption></figure>
+</div>
+
+<table>
+  <tr><th>Pair</th><th>Window</th><th>Pixels with a flow</th><th>Median flow</th><th>Largest flow</th></tr>
+  <tr><td>Synthetic texture</td><td>9 &times; 9</td><td>100.0%</td><td>0.39 px</td><td>1.09 px</td></tr>
+  <tr><td>Synthetic texture</td><td>15 &times; 15</td><td>100.0%</td><td>0.38 px</td><td>1.06 px</td></tr>
+  <tr><td>Sphere</td><td>15 &times; 15</td><td>40.9%</td><td>0.32 px</td><td>2.80 px</td></tr>
+  <tr><td>Sphere</td><td>21 &times; 21</td><td>64.9%</td><td>0.11 px</td><td>2.66 px</td></tr>
+  <tr><td>Corridor</td><td>15 &times; 15</td><td>72.1%</td><td>0.90 px</td><td>18.29 px</td></tr>
+  <tr><td>Corridor</td><td>21 &times; 21</td><td>87.7%</td><td>0.91 px</td><td>15.37 px</td></tr>
+</table>
+
+<h3>Does it work well on these images?</h3>
+<p>On the synthetic texture it works well. The random texture has gradients in every direction, so every pixel passes the
+threshold. The arrows form a smooth field: the texture moves to the left, hardly at all at the top and close to
+one pixel at the bottom.</p>
+<p>For the sphere, it works on the sphere itself: the arrows point to the right and follow the rotation. The background
+stripes only change across the stripes, which is the aperture problem, so most background windows fail the
+threshold. With the 15 &times; 15 window only 40.9% of the pixels get a flow. Where the background does pass, the
+arrows are close to zero, which is correct because the background does not move.</p>
+<p>On the corridor it works only in part. In the middle of the image the motion is small, and the arrows spread out from a
+point near the end of the corridor, as expected when the camera moves forward. Near the image edges, objects are
+closer to the camera and move further between the two frames. With the 15 &times; 15 window, Lucas-Kanade
+estimates flows up to 18.29 px there, and many of those arrows disagree with their neighbors. Lucas-Kanade assumes
+small motion, so these large estimates are not reliable. Large plain areas of the walls
+and floor have no texture, so they get no arrows.</p>
+
+<h3>Small vs. large windows</h3>
+<p>A larger window adds more pixels to each sum. More windows then contain gradients in two directions and pass
+the threshold: on the sphere the share grows from 40.9% to 64.9%, and on the corridor from 72.1% to 87.7%. The
+arrows also get smoother, because neighboring windows share more of their pixels. Large windows lose detail, though. Lucas-Kanade
+assumes that every pixel in the window has the same motion, and a large window is more likely to break that. Near
+the edge of the sphere, a large window holds both the moving surface and the still background and averages them.
+The sphere's median flow also drops from 0.32 px to 0.11 px, because many more background pixels with almost no
+motion now pass the threshold. A small window keeps motion edges sharp, but it has fewer equations, so it fails
+the threshold more often.</p>
+
+<h2>Part B: Horn-Schunck</h2>
+
+<h3>Method</h3>
+<p>Horn-Schunck minimizes the energy given in the assignment: the squared brightness constancy error at every
+pixel, plus &lambda; times the squared differences between neighboring flow values. Each u(x, y) appears in four
+of these differences, with its right, left, lower and upper neighbors. Setting the derivatives of the energy with
+respect to u and v to zero at every pixel and solving the 2 &times; 2 system, as in the lecture, gives the
+update</p>
+<p class="eq">u = &#363; &minus; I<sub>x</sub> (I<sub>x</sub>&#363; + I<sub>y</sub>v&#772; + I<sub>t</sub>) / (4&lambda; + I<sub>x</sub><sup>2</sup> + I<sub>y</sub><sup>2</sup>)</p>
+<p class="eq">v = v&#772; &minus; I<sub>y</sub> (I<sub>x</sub>&#363; + I<sub>y</sub>v&#772; + I<sub>t</sub>) / (4&lambda; + I<sub>x</sub><sup>2</sup> + I<sub>y</sub><sup>2</sup>)</p>
+<p>where &#363; and v&#772; are the averages of the four neighbors. At the image border, a missing neighbor is
+replaced by the pixel itself. I start from u = v = 0 and repeat the update 5000 times. For both &lambda; = 0.01 and
+&lambda; = 0.001, the plots changed little between 5000 and 10000 iterations, so 5000 is enough.</p>
+
+<h3>Modifications and thresholds</h3>
+<p>Horn-Schunck has no threshold: every pixel gets a flow. I started with &lambda; = 150, as suggested. After 5000 iterations the estimated motion was still small: the median flow is
+0.0042 px on the synthetic texture, 0.0008 px on the sphere and 0.0111 px on the corridor, and the plots show only
+dots. With intensities in [0, 1], I<sub>x</sub><sup>2</sup> + I<sub>y</sub><sup>2</sup> is far smaller than
+4&lambda; = 600, so each update barely changes the flow. I then tried smaller values and kept &lambda; = 0.01. On
+the corridor it keeps the outward pattern, with fewer long, scattered arrows than &lambda; = 0.001. &lambda; = 0.001
+shows what happens when the smoothing becomes too weak.</p>
+
+<h3>Results</h3>
+<div class="grid">
+  <figure><img src="media/hs_synth_150.png" alt="Horn-Schunck on the synthetic texture, lambda 150"><figcaption>Synthetic texture, &lambda; = 150</figcaption></figure>
+  <figure><img src="media/hs_synth_0.01.png" alt="Horn-Schunck on the synthetic texture, lambda 0.01"><figcaption>Synthetic texture, &lambda; = 0.01</figcaption></figure>
+  <figure><img src="media/hs_synth_0.001.png" alt="Horn-Schunck on the synthetic texture, lambda 0.001"><figcaption>Synthetic texture, &lambda; = 0.001</figcaption></figure>
+  <figure><img src="media/hs_sphere_150.png" alt="Horn-Schunck on the sphere, lambda 150"><figcaption>Sphere, &lambda; = 150</figcaption></figure>
+  <figure><img src="media/hs_sphere_0.01.png" alt="Horn-Schunck on the sphere, lambda 0.01"><figcaption>Sphere, &lambda; = 0.01</figcaption></figure>
+  <figure><img src="media/hs_sphere_0.001.png" alt="Horn-Schunck on the sphere, lambda 0.001"><figcaption>Sphere, &lambda; = 0.001</figcaption></figure>
+  <figure><img src="media/hs_corridor_150.png" alt="Horn-Schunck on the corridor, lambda 150"><figcaption>Corridor, &lambda; = 150</figcaption></figure>
+  <figure><img src="media/hs_corridor_0.01.png" alt="Horn-Schunck on the corridor, lambda 0.01"><figcaption>Corridor, &lambda; = 0.01</figcaption></figure>
+  <figure><img src="media/hs_corridor_0.001.png" alt="Horn-Schunck on the corridor, lambda 0.001"><figcaption>Corridor, &lambda; = 0.001</figcaption></figure>
+</div>
+
+<table>
+  <tr><th>Pair</th><th>&lambda;</th><th>Median flow</th><th>Largest flow</th></tr>
+  <tr><td>Synthetic texture</td><td>150</td><td>0.0042 px</td><td>0.01 px</td></tr>
+  <tr><td>Synthetic texture</td><td>0.01</td><td>0.3823 px</td><td>1.09 px</td></tr>
+  <tr><td>Synthetic texture</td><td>0.001</td><td>0.4667 px</td><td>1.70 px</td></tr>
+  <tr><td>Sphere</td><td>150</td><td>0.0008 px</td><td>0.00 px</td></tr>
+  <tr><td>Sphere</td><td>0.01</td><td>0.0490 px</td><td>2.13 px</td></tr>
+  <tr><td>Sphere</td><td>0.001</td><td>0.0072 px</td><td>2.76 px</td></tr>
+  <tr><td>Corridor</td><td>150</td><td>0.0111 px</td><td>0.07 px</td></tr>
+  <tr><td>Corridor</td><td>0.01</td><td>0.9815 px</td><td>5.88 px</td></tr>
+  <tr><td>Corridor</td><td>0.001</td><td>1.3004 px</td><td>21.30 px</td></tr>
+</table>
+
+<h3>Does it work well on these images?</h3>
+<p>With &lambda; = 0.01, the field on the synthetic texture is smooth and matches Lucas-Kanade: leftward motion that grows toward the
+bottom, with a median of 0.38 px and a largest flow of 1.09 px.</p>
+<p>In the sphere pair, the arrows on the sphere point to the right, and the background arrows are close to zero. Unlike
+Lucas-Kanade, every background pixel gets a flow, because the smoothness term fills in the stripes from their
+neighbors. The median is small (0.049 px) because most of the image is still background.</p>
+<p>On the corridor, the arrows spread out from the end of the corridor, and the plain walls and floor now get
+arrows filled in from their neighbors. Near the image edges, where the estimated flow is largest, the arrows are less
+regular, since the method relies on the same small-motion assumption as Lucas-Kanade.</p>
+
+<h3>Small vs. large &lambda;</h3>
+<p>&lambda; sets the balance between the two terms. A large &lambda; favors smoothness: the field is smooth and
+flat areas are filled in from their neighbors, but the flow changes slowly from one iteration to the next, and
+at &lambda; = 150 the estimated motion was still small after 5000 iterations. A small &lambda; favors brightness constancy, so each pixel follows its own equation.
+This keeps more detail, but also more noise. At &lambda; = 0.001 the synthetic field shows scattered arrows, and on the
+corridor the largest flow jumps from 5.88 px to 21.30 px, with long arrows pointing every way.</p>
+
+</body>
+</html>
