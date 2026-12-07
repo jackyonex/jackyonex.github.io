@@ -25,9 +25,6 @@
   figure img { width: 100%; display: block; border: 1px solid #ddd; }
   figcaption { font-size: 0.85em; color: #555; text-align: center; margin-top: 4px; }
   .eq { text-align: center; margin: 12px 0; }
-  table { border-collapse: collapse; margin: 16px 0; font-size: 0.9em; break-inside: avoid; page-break-inside: avoid; }
-  th, td { border: 1px solid #ccc; padding: 4px 10px; text-align: center; }
-  th { background: #eee; }
   @media (max-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
@@ -82,15 +79,6 @@ as well.</p>
   <figure><img src="media/lk_corridor_21.png" alt="Lucas-Kanade on the corridor, 21 by 21 window"><figcaption>Corridor, 21 &times; 21 window</figcaption></figure>
 </div>
 
-<table>
-  <tr><th>Pair</th><th>Window</th><th>Pixels with a flow</th><th>Median flow</th><th>Largest flow</th></tr>
-  <tr><td>Synthetic texture</td><td>9 &times; 9</td><td>100.0%</td><td>0.39 px</td><td>1.09 px</td></tr>
-  <tr><td>Synthetic texture</td><td>15 &times; 15</td><td>100.0%</td><td>0.38 px</td><td>1.06 px</td></tr>
-  <tr><td>Sphere</td><td>15 &times; 15</td><td>40.9%</td><td>0.32 px</td><td>2.80 px</td></tr>
-  <tr><td>Sphere</td><td>21 &times; 21</td><td>64.9%</td><td>0.11 px</td><td>2.66 px</td></tr>
-  <tr><td>Corridor</td><td>15 &times; 15</td><td>72.1%</td><td>0.90 px</td><td>18.29 px</td></tr>
-  <tr><td>Corridor</td><td>21 &times; 21</td><td>87.7%</td><td>0.91 px</td><td>15.37 px</td></tr>
-</table>
 
 <h3>Does it work well on these images?</h3>
 <p>On the synthetic texture it works well. The random texture has gradients in every direction, so every pixel passes the
@@ -113,8 +101,7 @@ the threshold: on the sphere the share grows from 40.9% to 64.9%, and on the cor
 arrows also get smoother, because neighboring windows share more of their pixels. Large windows lose detail, though. Lucas-Kanade
 assumes that every pixel in the window has the same motion, and a large window is more likely to break that. Near
 the edge of the sphere, a large window holds both the moving surface and the still background and averages them.
-The sphere's median flow also drops from 0.32 px to 0.11 px, because many more background pixels with almost no
-motion now pass the threshold. A small window keeps motion edges sharp, but it has fewer equations, so it fails
+A small window keeps motion edges sharp, but it has fewer equations, so it fails
 the threshold more often.</p>
 
 <h2>Part B: Horn-Schunck</h2>
@@ -152,25 +139,13 @@ shows what happens when the smoothing becomes too weak.</p>
   <figure><img src="media/hs_corridor_0.001.png" alt="Horn-Schunck on the corridor, lambda 0.001"><figcaption>Corridor, &lambda; = 0.001</figcaption></figure>
 </div>
 
-<table>
-  <tr><th>Pair</th><th>&lambda;</th><th>Median flow</th><th>Largest flow</th></tr>
-  <tr><td>Synthetic texture</td><td>150</td><td>0.0042 px</td><td>0.01 px</td></tr>
-  <tr><td>Synthetic texture</td><td>0.01</td><td>0.3823 px</td><td>1.09 px</td></tr>
-  <tr><td>Synthetic texture</td><td>0.001</td><td>0.4667 px</td><td>1.70 px</td></tr>
-  <tr><td>Sphere</td><td>150</td><td>0.0008 px</td><td>0.00 px</td></tr>
-  <tr><td>Sphere</td><td>0.01</td><td>0.0490 px</td><td>2.13 px</td></tr>
-  <tr><td>Sphere</td><td>0.001</td><td>0.0072 px</td><td>2.76 px</td></tr>
-  <tr><td>Corridor</td><td>150</td><td>0.0111 px</td><td>0.07 px</td></tr>
-  <tr><td>Corridor</td><td>0.01</td><td>0.9815 px</td><td>5.88 px</td></tr>
-  <tr><td>Corridor</td><td>0.001</td><td>1.3004 px</td><td>21.30 px</td></tr>
-</table>
 
 <h3>Does it work well on these images?</h3>
 <p>With &lambda; = 0.01, the field on the synthetic texture is smooth and matches Lucas-Kanade: leftward motion that grows toward the
 bottom, with a median of 0.38 px and a largest flow of 1.09 px.</p>
 <p>In the sphere pair, the arrows on the sphere point to the right, and the background arrows are close to zero. Unlike
 Lucas-Kanade, every background pixel gets a flow, because the smoothness term fills in the stripes from their
-neighbors. The median is small (0.049 px) because most of the image is still background.</p>
+neighbors.</p>
 <p>On the corridor, the arrows spread out from the end of the corridor, and the plain walls and floor now get
 arrows filled in from their neighbors. Near the image edges, where the estimated flow is largest, the arrows are less
 regular, since the method relies on the same small-motion assumption as Lucas-Kanade.</p>
