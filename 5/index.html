@@ -36,16 +36,14 @@
 <p>Each test pair is two frames of a short sequence: a synthetic random texture, a rotating sphere, and a corridor
 at Oxford University. I convert every frame to grayscale and divide it by its largest possible value, so the
 intensities lie in [0, 1]. The texture and sphere frames are 8-bit, so I divide by 255. The corridor frames are
-16-bit, so I divide by 65535. Both frames of a pair use the same divisor, which keeps their brightness on the
-same scale.</p>
+16-bit, so I divide by 65535.</p>
 
 <p>Both methods use the same derivatives. I&nbsp;compute I<sub>x</sub> and I<sub>y</sub> on the first frame with
-forward differences: each pixel is subtracted from its right neighbor for I<sub>x</sub> and from the pixel below
-it for I<sub>y</sub>. I<sub>t</sub> is the frame difference, the second frame minus the first.</p>
+the Sobel filter, divided by 8 so that they give the change in brightness per pixel. At the image border the edge
+pixels are repeated. I<sub>t</sub> is the frame difference, the second frame minus the first.</p>
 
 <p>In every plot, the first frame is shown in gray, with one arrow every 8 pixels. The arrows are drawn 4 times
-longer than the flow, because most of the motion is under one pixel and would not be visible at its true
-length.</p>
+longer than the flow.</p>
 
 <h2>Part A: Single-Scale Lucas-Kanade</h2>
 
@@ -67,7 +65,7 @@ as well.</p>
 
 <h3>Modifications and thresholds</h3>
 <p>I use the suggested threshold of 0.01. I skip windows whose smaller eigenvalue of A<sup>T</sup>A is below
-0.01, and the plot has no arrow there. The window sizes are the ones listed in the assignment.</p>
+0.01, and the plot has no arrow there.</p>
 
 <h3>Results</h3>
 <div class="pair">
@@ -81,23 +79,24 @@ as well.</p>
 
 
 <h3>Does it work well on these images?</h3>
-<p>On the synthetic texture it works well. The random texture has gradients in every direction, so every pixel passes the
-threshold. The arrows form a smooth field: the texture moves to the left, hardly at all at the top and close to
-one pixel at the bottom.</p>
+<p>On the synthetic texture it works well. The random texture has gradients in every direction, so 99.1% of the
+pixels pass the threshold with the 9 &times; 9 window. The arrows form a smooth field with a median length of
+0.92 px. The texture moves mostly down: the arrows are short near the top left, point down on the right
+side, and turn down and to the left toward the bottom left.</p>
 <p>For the sphere, it works on the sphere itself: the arrows point to the right and follow the rotation. The background
 stripes only change across the stripes, which is the aperture problem, so most background windows fail the
-threshold. With the 15 &times; 15 window only 40.9% of the pixels get a flow. Where the background does pass, the
+threshold. With the 15 &times; 15 window only 32.0% of the pixels get a flow. Where the background does pass, the
 arrows are close to zero, which is correct because the background does not move.</p>
-<p>On the corridor it works only in part. In the middle of the image the motion is small, and the arrows spread out from a
-point near the end of the corridor, as expected when the camera moves forward. Near the image edges, objects are
+<p>On the corridor it works only in part. In the middle of the image the motion is smaller, and the arrows point away
+from the far end of the corridor, as expected when the camera moves forward. Near the image edges, objects are
 closer to the camera and move further between the two frames. With the 15 &times; 15 window, Lucas-Kanade
-estimates flows up to 18.29 px there, and many of those arrows disagree with their neighbors. Lucas-Kanade assumes
+estimates flows up to 19.21 px there, and many of those arrows disagree with their neighbors. Lucas-Kanade assumes
 small motion, so these large estimates are not reliable. Large plain areas of the walls
 and floor have no texture, so they get no arrows.</p>
 
 <h3>Small vs. large windows</h3>
 <p>A larger window adds more pixels to each sum. More windows then contain gradients in two directions and pass
-the threshold: on the sphere the share grows from 40.9% to 64.9%, and on the corridor from 72.1% to 87.7%. The
+the threshold: on the sphere the share grows from 32.0% to 43.7%, and on the corridor from 57.9% to 76.2%. The
 arrows also get smoother, because neighboring windows share more of their pixels. Large windows lose detail, though. Lucas-Kanade
 assumes that every pixel in the window has the same motion, and a large window is more likely to break that. Near
 the edge of the sphere, a large window holds both the moving surface and the still background and averages them.
@@ -115,16 +114,17 @@ update</p>
 <p class="eq">u = &#363; &minus; I<sub>x</sub> (I<sub>x</sub>&#363; + I<sub>y</sub>v&#772; + I<sub>t</sub>) / (4&lambda; + I<sub>x</sub><sup>2</sup> + I<sub>y</sub><sup>2</sup>)</p>
 <p class="eq">v = v&#772; &minus; I<sub>y</sub> (I<sub>x</sub>&#363; + I<sub>y</sub>v&#772; + I<sub>t</sub>) / (4&lambda; + I<sub>x</sub><sup>2</sup> + I<sub>y</sub><sup>2</sup>)</p>
 <p>where &#363; and v&#772; are the averages of the four neighbors. At the image border, a missing neighbor is
-replaced by the pixel itself. I start from u = v = 0 and repeat the update 5000 times. For both &lambda; = 0.01 and
-&lambda; = 0.001, the plots changed little between 5000 and 10000 iterations, so 5000 is enough.</p>
+replaced by the pixel itself. I start from u = v = 0 and repeat the update 50000 times. Fewer iterations are not
+enough: on the sphere with &lambda; = 0.01 the arrows kept growing until about 40000 iterations, because the
+smoothing spreads the flow across the image only a little at each step. After that the plots no longer changed.</p>
 
 <h3>Modifications and thresholds</h3>
-<p>Horn-Schunck has no threshold: every pixel gets a flow. I started with &lambda; = 150, as suggested. After 5000 iterations the estimated motion was still small: the median flow is
-0.0042 px on the synthetic texture, 0.0008 px on the sphere and 0.0111 px on the corridor, and the plots show only
-dots. With intensities in [0, 1], I<sub>x</sub><sup>2</sup> + I<sub>y</sub><sup>2</sup> is far smaller than
-4&lambda; = 600, so each update barely changes the flow. I then tried smaller values and kept &lambda; = 0.01. On
-the corridor it keeps the outward pattern, with fewer long, scattered arrows than &lambda; = 0.001. &lambda; = 0.001
-shows what happens when the smoothing becomes too weak.</p>
+<p>Horn-Schunck has no threshold: every pixel gets a flow. I started with &lambda; = 150, as suggested. After 50000
+iterations the estimated motion was still small: the median flow is 0.0365 px on the synthetic texture, 0.0085 px
+on the sphere and 0.0526 px on the corridor, and the plots show only dots. With intensities in [0, 1],
+I<sub>x</sub><sup>2</sup> + I<sub>y</sub><sup>2</sup> is far smaller than 4&lambda; = 600, so each update barely
+changes the flow. I then tried smaller values and kept &lambda; = 0.01. On the corridor it keeps the outward
+pattern, with far fewer long, scattered arrows than &lambda; = 0.001.</p>
 
 <h3>Results</h3>
 <div class="grid">
@@ -141,21 +141,25 @@ shows what happens when the smoothing becomes too weak.</p>
 
 
 <h3>Does it work well on these images?</h3>
-<p>With &lambda; = 0.01, the field on the synthetic texture is smooth and matches Lucas-Kanade: leftward motion that grows toward the
-bottom, with a median of 0.38 px and a largest flow of 1.09 px.</p>
-<p>In the sphere pair, the arrows on the sphere point to the right, and the background arrows are close to zero. Unlike
-Lucas-Kanade, every background pixel gets a flow, because the smoothness term fills in the stripes from their
-neighbors.</p>
-<p>On the corridor, the arrows spread out from the end of the corridor, and the plain walls and floor now get
+<p>With &lambda; = 0.01, the field on the synthetic texture is smooth and matches Lucas-Kanade: mostly downward
+motion that turns to the left toward the bottom left, with a median of 0.93 px and a largest flow of 1.40 px.</p>
+<p>In the sphere pair, the arrows on the sphere point to the right and follow the rotation, with a median of 0.68 px
+over the whole image. It does not work as well on the background. Unlike Lucas-Kanade, every background pixel gets
+a flow, and below and to the left of the sphere the still stripes get arrows that run along the stripes. Across
+the stripes the brightness constancy term keeps the motion near zero, but along them only the smoothness term
+decides, so it carries the motion of the sphere into the background.</p>
+<p>On the corridor, the arrows point away from the far end of the corridor, and the plain walls and floor now get
 arrows filled in from their neighbors. Near the image edges, where the estimated flow is largest, the arrows are less
 regular, since the method relies on the same small-motion assumption as Lucas-Kanade.</p>
 
 <h3>Small vs. large &lambda;</h3>
 <p>&lambda; sets the balance between the two terms. A large &lambda; favors smoothness: the field is smooth and
-flat areas are filled in from their neighbors, but the flow changes slowly from one iteration to the next, and
-at &lambda; = 150 the estimated motion was still small after 5000 iterations. A small &lambda; favors brightness constancy, so each pixel follows its own equation.
-This keeps more detail, but also more noise. At &lambda; = 0.001 the synthetic field shows scattered arrows, and on the
-corridor the largest flow jumps from 5.88 px to 21.30 px, with long arrows pointing every way.</p>
+flat areas are filled in from their neighbors, but motion also spreads across object boundaries, as on the sphere,
+and the flow changes slowly from one iteration to the next. At &lambda; = 150 the estimated motion was still small
+after 50000 iterations. A small &lambda; favors brightness constancy, so each pixel follows its own equation. This
+keeps motion boundaries sharper, and at &lambda; = 0.001 fewer arrows spread from the sphere into the background, but
+it also keeps more noise. At &lambda; = 0.001 the synthetic field shows scattered arrows, and on the corridor the
+largest flow jumps from 6.72 px to 24.36 px, with long arrows pointing every way.</p>
 
 </body>
 </html>
