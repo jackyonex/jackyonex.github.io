@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYDE 671 Assignment 4</title>
+<style>
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 0 20px;
+    line-height: 1.6;
+    color: #222;
+    background: #fdfdfb;
+  }
+  h1 { font-size: 2em; margin-bottom: 0.2em; }
+  h2 { margin-top: 2.2em; border-bottom: 1px solid #ccc; padding-bottom: 0.2em; }
+  h3 { margin-top: 1.6em; }
+  figure { margin: 16px 0; break-inside: avoid; page-break-inside: avoid; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  figure img { width: 100%; display: block; border: 1px solid #ddd; }
+  figure.square img { width: 70%; margin: 0 auto; }
+  figcaption { font-size: 0.85em; color: #555; text-align: center; margin-top: 4px; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 0.9em; }
+  .eq { text-align: center; margin: 12px 0; }
+  .mat { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0; flex-wrap: wrap; }
+  .mat table { border-collapse: collapse; border-left: 1.5px solid #222; border-right: 1.5px solid #222; }
+  .mat td { padding: 2px 12px; text-align: right; font-variant-numeric: tabular-nums; }
+  table.data { border-collapse: collapse; margin: 14px auto; }
+  table.data th, table.data td { border: 1px solid #ccc; padding: 4px 14px; text-align: center; }
+  table.data th { background: #f2f2ee; font-weight: normal; }
+</style>
+</head>
+<body>
+
+<h1>SYDE 671 Assignment 4</h1>
+<p>Yicheng Xu</p>
+
+<h2>1. Fundamental Matrix Estimation</h2>
+
+<h3>1(b) Linear Least-Squares Eight-Point Algorithm</h3>
+<div class="mat">
+  <span>F<sub>set1, LLS</sub> =</span>
+  <table>
+    <tr><td>1.5522 &times; 10<sup>&minus;6</sup></td><td>&minus;8.1816 &times; 10<sup>&minus;6</sup></td><td>&minus;1.5044 &times; 10<sup>&minus;3</sup></td></tr>
+    <tr><td>&minus;5.8700 &times; 10<sup>&minus;6</sup></td><td>&minus;3.0289 &times; 10<sup>&minus;7</sup></td><td>&minus;1.1361 &times; 10<sup>&minus;2</sup></td></tr>
+    <tr><td>&minus;3.5231 &times; 10<sup>&minus;3</sup></td><td>1.4145 &times; 10<sup>&minus;2</sup></td><td>9.9983 &times; 10<sup>&minus;1</sup></td></tr>
+  </table>
+</div>
+<div class="mat">
+  <span>F<sub>set2, LLS</sub> =</span>
+  <table>
+    <tr><td>&minus;5.6309 &times; 10<sup>&minus;6</sup></td><td>2.7498 &times; 10<sup>&minus;5</sup></td><td>&minus;6.4265 &times; 10<sup>&minus;3</sup></td></tr>
+    <tr><td>&minus;2.7762 &times; 10<sup>&minus;5</sup></td><td>&minus;6.7475 &times; 10<sup>&minus;6</sup></td><td>1.5218 &times; 10<sup>&minus;2</sup></td></tr>
+    <tr><td>1.0762 &times; 10<sup>&minus;2</sup></td><td>&minus;1.2252 &times; 10<sup>&minus;2</sup></td><td>&minus;9.9973 &times; 10<sup>&minus;1</sup></td></tr>
+  </table>
+</div>
+<p>Each correspondence, with p = (u, v, 1) from points2 and p&prime; = (u&prime;, v&prime;, 1) from points1, gives one
+row (uu&prime;, uv&prime;, u, vu&prime;, vv&prime;, v, u&prime;, v&prime;, 1) of W, so that Wf = 0 where f holds the nine
+entries of F. Since N &gt; 8, f is the least-squares solution by SVD with the norm of f equal to 1, which is the
+last right singular vector of W, reshaped into F&#770;. As in the lecture slides, I enforce rank 2 with another SVD:
+F&#770; = U diag(s<sub>1</sub>, s<sub>2</sub>, s<sub>3</sub>) V<sup>T</sup> and F = U diag(s<sub>1</sub>,
+s<sub>2</sub>, 0) V<sup>T</sup>, the rank 2 matrix closest to F&#770; in Frobenius norm.</p>
+
+<h3>1(d) Normalized Eight-Point Algorithm</h3>
+<div class="mat">
+  <span>F<sub>set1, normalized</sub> =</span>
+  <table>
+    <tr><td>6.5211 &times; 10<sup>&minus;7</sup></td><td>&minus;5.3362 &times; 10<sup>&minus;6</sup></td><td>8.8086 &times; 10<sup>&minus;5</sup></td></tr>
+    <tr><td>&minus;4.9124 &times; 10<sup>&minus;6</sup></td><td>&minus;3.4042 &times; 10<sup>&minus;7</sup></td><td>&minus;6.4381 &times; 10<sup>&minus;3</sup></td></tr>
+    <tr><td>&minus;8.5614 &times; 10<sup>&minus;4</sup></td><td>8.8421 &times; 10<sup>&minus;3</sup></td><td>1.4595 &times; 10<sup>&minus;1</sup></td></tr>
+  </table>
+</div>
+<div class="mat">
+  <span>F<sub>set2, normalized</sub> =</span>
+  <table>
+    <tr><td>&minus;1.5101 &times; 10<sup>&minus;7</sup></td><td>2.5162 &times; 10<sup>&minus;6</sup></td><td>&minus;1.5613 &times; 10<sup>&minus;4</sup></td></tr>
+    <tr><td>3.6346 &times; 10<sup>&minus;6</sup></td><td>3.2231 &times; 10<sup>&minus;7</sup></td><td>7.0259 &times; 10<sup>&minus;3</sup></td></tr>
+    <tr><td>2.3616 &times; 10<sup>&minus;4</sup></td><td>&minus;8.5300 &times; 10<sup>&minus;3</sup></td><td>&minus;2.4588 &times; 10<sup>&minus;3</sup></td></tr>
+  </table>
+</div>
+
+<h3>1(f) <code>compute_distance_to_epipolar_lines()</code></h3>
+<p>The epipolar line in image 1 associated with a point p from points2 is l&prime; = F<sup>T</sup>p = (a, b, c).
+The function computes these lines for all points, takes the distance |ax + by + c| / &radic;(a<sup>2</sup> +
+b<sup>2</sup>) from each point (x, y) of points1 to its line, and returns the mean.</p>
+<p>Mean distance from the points to their epipolar lines, in pixels:</p>
+<table class="data">
+  <tr><th></th><th>set1 LLS</th><th>set1 normalized</th><th>set2 LLS</th><th>set2 normalized</th></tr>
+  <tr><td>Image 1</td><td>28.0257</td><td>0.8906</td><td>9.7014</td><td>0.8895</td></tr>
+  <tr><td>Image 2</td><td>25.1629</td><td>0.8288</td><td>14.5682</td><td>0.8917</td></tr>
+</table>
+<p>Normalization lowers the mean distance from 28.0257 px to 0.8906 px in image 1 of set1, and to below 0.9 px
+in every case.</p>
+
+<h2>2. Matching Homographies for Image Rectification</h2>
+
+<h3>2(d) Rectified Image Pair</h3>
+<figure><img src="media/rectified.png" alt="Rectified image pair with horizontal epipolar lines"><figcaption>Rectified image pair, with the epipolar lines in red and the matched points in blue</figcaption></figure>
+<p>After rectification the epipolar lines are approximately horizontal, so corresponding points lie on the same
+row, which is the parallel image plane case where v = v&prime;. This makes the correspondence problem easier: for a
+point in image 1, the match in image 2 only has to be searched along the same row.</p>
+
+<h2>3. The Factorization Method</h2>
+
+<h3>3(b) Implementation</h3>
+<p>I center the points of each image by subtracting their centroid, stack the centered x and y coordinates of
+both images into the 4 &times; n measurement matrix D, and compute its SVD D = UWV<sup>T</sup>. Keeping the three
+largest singular values gives the motion M = U<sub>3</sub> and the structure S =
+W<sub>3</sub>V<sub>3</sub><sup>T</sup>.</p>
+
+<h3>3(c) Comparison with the Ground Truth</h3>
+<figure><img src="media/factorization_set1.png" alt="Factorization reconstruction of set1 next to the ground truth"><figcaption>set1: factorization method (left) and ground truth (right)</figcaption></figure>
+<p>The reconstruction has the same shape as the ground truth, with a different scale and orientation. This is the
+affine ambiguity covered in the lecture slides: D = MS is not unique, since M* = MH and S* = H<sup>&minus;1</sup>S
+give the same D for any 3 &times; 3 matrix H describing an affine transformation. The SVD returns one of these
+solutions, so the structure is only recovered up to an affine transformation, which here appears as a scaling and
+a rotation.</p>
+
+<h3>3(d) Singular Values for set1</h3>
+<p>The singular values are 959.5852, 540.4761, 184.4317, and 27.9152. In the idealized version there are exactly 3
+non-zero singular values: D = MS is the product of a 4 &times; 3 and a 3 &times; n matrix, so it has rank 3. There
+are 4 here because measurement noise and the affine approximation make the rank of the real D greater than 3.</p>
+
+<h3>3(e) Subset of Correspondences</h3>
+<figure><img src="media/factorization_subset.png" alt="Factorization reconstruction of the subset next to the ground truth"><figcaption>Subset: factorization method (left) and ground truth (right)</figcaption></figure>
+<p>With the subset the reconstruction no longer matches the ground truth: the points that form separate vertical
+groups in the ground truth spread into an even grid. For the subset the third singular value is close to the
+fourth (see 3(f)), so the third direction is as weak as the noise and affine approximation part that the rank 3
+approximation discards. The rank 3 approximation then keeps a third direction that is mostly noise, and the
+structure along it is wrong.</p>
+
+<h3>3(f) Singular Values for the Subset</h3>
+<p>The new singular values are 264.5440, 210.0607, 7.2192, and 5.1286. All four are smaller than before, and the
+major change is in the third one: for the full set &sigma;<sub>3</sub> (184.4317) was much larger than
+&sigma;<sub>4</sub> (27.9152), while for the subset &sigma;<sub>3</sub> (7.2192) is close to &sigma;<sub>4</sub>
+(5.1286). So the subset D is no longer rank 3 plus a small noise part, which causes the poorer reconstruction in
+3(e).</p>
+
+<h2>4. Triangulation in Structure from Motion</h2>
+
+<h3>Checks printed by <code>p4.py</code></h3>
+<table class="data">
+  <tr><th>Part</th><th>Check</th><th>Result</th></tr>
+  <tr><td>A</td><td>The example R, T is among the four computed pairs</td><td>Yes, the third pair</td></tr>
+  <tr><td>B</td><td>Difference of the linear 3D point from the expected point</td><td>0.0029</td></tr>
+  <tr><td>C</td><td>Difference of the reprojection error from the expected error</td><td>8.3 &times; 10<sup>&minus;7</sup></td></tr>
+  <tr><td>C</td><td>Difference of the Jacobian from the expected Jacobian</td><td>1.8 &times; 10<sup>&minus;8</sup></td></tr>
+  <tr><td>D</td><td>Reprojection error, linear vs. Gauss-Newton</td><td>98.7354 vs. 95.5948</td></tr>
+  <tr><td>E</td><td>The chosen R, T matches the example R, T</td><td>Yes</td></tr>
+</table>
+
+<h3>4(f) Reconstructed Statue</h3>
+<figure class="square"><img src="media/statue.png" alt="Point cloud of the reconstructed statue"><figcaption>Point cloud of the reconstructed statue</figcaption></figure>
+<p>Factorization assumes all points are visible in all views, which fails for a house because walls and corners
+occlude many points and correspondences fail for some of them. Algebraic methods work with two views, while a
+house needs many views. Bundle adjustment handles many views and missing data, but its parameters grow with the
+number of views, and it needs a good initial solution, which comes from the factorization or algebraic methods.</p>
+
+</body>
+</html>
