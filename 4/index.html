@@ -93,6 +93,13 @@ b<sup>2</sup>) from each point (x, y) of points1 to its line, and returns the me
 </table>
 <p>Normalization lowers the mean distance from 28.0257 px to 0.8906 px in image 1 of set1, and to below 0.9 px
 in every case.</p>
+<p>The epipolar lines (red) and the points (blue) drawn by <code>p1.py</code> show the same difference:</p>
+<figure><img src="media/epi_set1_lls.png" alt="Epipolar lines for set1 from the linear least-squares algorithm"><figcaption>set1, linear least squares</figcaption></figure>
+<figure><img src="media/epi_set1_normalized.png" alt="Epipolar lines for set1 from the normalized algorithm"><figcaption>set1, normalized</figcaption></figure>
+<figure><img src="media/epi_set2_lls.png" alt="Epipolar lines for set2 from the linear least-squares algorithm"><figcaption>set2, linear least squares</figcaption></figure>
+<figure><img src="media/epi_set2_normalized.png" alt="Epipolar lines for set2 from the normalized algorithm"><figcaption>set2, normalized</figcaption></figure>
+<p>With linear least squares many lines pass beside their points, and in set2 the lines fan out from a point near
+the right edge of the images. With the normalized algorithm the lines go through the points.</p>
 
 <h2>2. Matching Homographies for Image Rectification</h2>
 
